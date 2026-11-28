@@ -1,0 +1,2 @@
+# Power BI report specification
+Expose gold Delta tables through a compatible SQL endpoint or export to Parquet. Relate fact_sales to dim_product, dim_customer and dim_date using product, customer and date respectively. Page 1: net revenue KPI, return rate KPI, revenue by date. Page 2: top products by net revenue, customer/country slicers. DAX measures provided. Native PBIX not created or verified.
