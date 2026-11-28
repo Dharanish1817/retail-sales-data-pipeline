@@ -1,1 +1,2 @@
-# retail-sales-data-pipeline
+# Retail Sales Data Pipeline
+Reconstructed PySpark/Delta medallion pipeline. Requires Java 17 and Spark dependencies. Install requirements, run `python generate_data.py --rows 1000`, then `python pipeline.py retail.csv lake 2025-01-01`. Generator defaults to 1.07M synthetic rows; full-scale run not verified. Bronze preserves CSV fields and partitions by batch date; silver deduplicates and quarantines invalid rows; gold uses MERGE with a content-derived sale key and simple dimensions. Batch replacement does not delete stale gold rows; corrected historical records need reconciliation. Reporting assets are DAX and a Power BI design specification, not a PBIX. Original dataset unavailable. Execution and quality tests pending.
