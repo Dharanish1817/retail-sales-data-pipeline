@@ -1,0 +1,2 @@
+Net Revenue = SUM(fact_sales[line_revenue])
+Return Rate = DIVIDE(CALCULATE(COUNTROWS(fact_sales), fact_sales[is_return] = TRUE()), COUNTROWS(fact_sales))
