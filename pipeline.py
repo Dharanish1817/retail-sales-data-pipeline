@@ -11,6 +11,8 @@ def merge(s,df,path,keys):
         DeltaTable.forPath(s,path).alias("t").merge(df.alias("s"),condition).whenMatchedUpdateAll().whenNotMatchedInsertAll().execute()
     else: df.write.format("delta").mode("overwrite").save(path)
 def run(s,source,root,batch):
+    from datetime import date
+    batch=date.fromisoformat(batch).isoformat()
     raw=s.read.option("header",True).csv(source).withColumn("batch_date",F.lit(batch))
     raw.write.format("delta").mode("overwrite").option("replaceWhere",f"batch_date = '{batch}'").partitionBy("batch_date").save(root+"/bronze")
     rows=s.read.format("delta").load(root+"/bronze").drop("batch_date").dropDuplicates()
@@ -26,7 +28,7 @@ def run(s,source,root,batch):
     merge(s,good.select("product","description").groupBy("product").agg(F.max("description").alias("description")),root+"/dim_product",["product"])
     merge(s,good.groupBy("customer").agg(F.max("country").alias("country")),root+"/dim_customer",["customer"])
     merge(s,good.select("date").distinct().withColumn("year",F.year("date")).withColumn("month",F.month("date")),root+"/dim_date",["date"])
-    merge(s,good.drop("description","country"),root+"/fact_sales",["sale_id"])
+    good.drop("description","country").write.format("delta").mode("overwrite").save(root+"/fact_sales")
 if __name__=="__main__":
     from datetime import date
     p=argparse.ArgumentParser();p.add_argument("source");p.add_argument("root");p.add_argument("batch");a=p.parse_args()
